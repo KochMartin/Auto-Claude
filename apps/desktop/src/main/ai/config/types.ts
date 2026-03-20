@@ -218,7 +218,7 @@ export function buildThinkingProviderOptions(
     }
 
     case 'openai': {
-      if (modelId.startsWith('o1-') || modelId.startsWith('o3-') || modelId.startsWith('o4-')) {
+      if (modelId.startsWith('o1-') || modelId.startsWith('o3-') || modelId.startsWith('o4-') || modelId.startsWith('gpt-5.')) {
         const effortMap: Record<ThinkingLevel, string> = {
           low: 'low',
           medium: 'medium',

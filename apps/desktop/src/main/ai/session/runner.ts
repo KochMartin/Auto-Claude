@@ -334,11 +334,10 @@ async function executeStream(
     content: msg.content,
   }));
 
-  // Codex models (via chatgpt.com/backend-api/codex/responses) require
-  // `instructions` in the request body instead of system messages in `input`.
-  // Pass system prompt via providerOptions and enable store for proper Codex API behavior.
+  // Responses API models (Codex, GPT-5.4+) require `instructions` in the request
+  // body instead of system messages in `input`. Pass system prompt via providerOptions.
   const modelId = typeof config.model === 'string' ? config.model : config.model.modelId;
-  const isCodex = modelId?.includes('codex') ?? false;
+  const isResponsesAPI = (modelId?.includes('codex') || modelId?.startsWith('gpt-5.4')) ?? false;
   const isAnthropicModel = modelId?.startsWith('claude-') ?? false;
 
   // Compute thinking/reasoning provider options from session config
@@ -363,16 +362,16 @@ async function executeStream(
 
   const result = streamText({
     model: config.model,
-    system: isCodex ? undefined : config.systemPrompt,
+    system: isResponsesAPI ? undefined : config.systemPrompt,
     messages: aiMessages,
     tools: tools ?? {},
     ...(useOutputSchema ? { output: Output.object({ schema: config.outputSchema! }) } : {}),
     stopWhen: stopCondition,
     abortSignal: mergedAbortSignal,
-    ...((thinkingOptions || isCodex || (useOutputSchema && isAnthropicModel)) ? {
+    ...((thinkingOptions || isResponsesAPI || (useOutputSchema && isAnthropicModel)) ? {
       providerOptions: {
         ...(thinkingOptions ?? {}),
-        ...(isCodex ? {
+        ...(isResponsesAPI ? {
           openai: {
             ...(thinkingOptions?.openai ?? {}),
             ...(config.systemPrompt ? { instructions: config.systemPrompt } : {}),

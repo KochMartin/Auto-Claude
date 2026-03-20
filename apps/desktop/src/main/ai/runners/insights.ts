@@ -267,19 +267,19 @@ export async function runInsightsQuery(
   const toolCalls: ToolCallInfo[] = [];
   let responseText = '';
 
-  // Detect Codex models — they require instructions via providerOptions, not system
+  // Detect Responses API models (Codex, GPT-5.4+) — they require instructions via providerOptions, not system
   const insightsModelId = typeof client.model === 'string' ? client.model : client.model.modelId;
-  const isCodexInsights = insightsModelId?.includes('codex') ?? false;
+  const isResponsesAPIInsights = (insightsModelId?.includes('codex') || insightsModelId?.startsWith('gpt-5.4')) ?? false;
 
   try {
     const result = streamText({
       model: client.model,
-      system: isCodexInsights ? undefined : client.systemPrompt,
+      system: isResponsesAPIInsights ? undefined : client.systemPrompt,
       prompt: fullPrompt,
       tools: client.tools,
       stopWhen: stepCountIs(client.maxSteps),
       abortSignal,
-      ...(isCodexInsights ? {
+      ...(isResponsesAPIInsights ? {
         providerOptions: {
           openai: {
             instructions: client.systemPrompt,

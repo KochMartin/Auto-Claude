@@ -180,20 +180,20 @@ export async function runIdeation(
 
   let responseText = '';
 
-  // Detect Codex models — they require instructions via providerOptions, not system
+  // Detect Responses API models (Codex, GPT-5.4+) — they require instructions via providerOptions, not system
   const modelId = typeof client.model === 'string' ? client.model : client.model.modelId;
-  const isCodex = modelId?.includes('codex') ?? false;
+  const isResponsesAPI = (modelId?.includes('codex') || modelId?.startsWith('gpt-5.4')) ?? false;
   const userPrompt = `Analyze the project at ${projectDir} and generate up to ${maxIdeasPerType} ${ideationType.replace(/_/g, ' ')} ideas. Use the available tools to explore the codebase, then write your findings as a JSON file to the output directory.`;
 
   try {
     const result = streamText({
       model: client.model,
-      system: isCodex ? undefined : prompt,
+      system: isResponsesAPI ? undefined : prompt,
       prompt: userPrompt,
       tools: client.tools,
       stopWhen: stepCountIs(client.maxSteps),
       abortSignal,
-      ...(isCodex ? {
+      ...(isResponsesAPI ? {
         providerOptions: {
           openai: {
             instructions: prompt,

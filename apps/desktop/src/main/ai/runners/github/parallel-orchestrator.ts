@@ -311,21 +311,21 @@ Return ONLY valid JSON (no markdown fencing):
 /**
  * Build provider-agnostic options for generateText().
  *
- * Codex models require system prompt via providerOptions.openai.instructions
- * instead of the `system` parameter, plus `store: false`.
- * Other providers use the standard `system` parameter.
+ * Responses API models (Codex, GPT-5.4+) require system prompt via
+ * providerOptions.openai.instructions instead of the `system` parameter,
+ * plus `store: false`. Other providers use the standard `system` parameter.
  */
 function buildGenerateTextOptions(
   client: SimpleClientResult,
 ): { system: string | undefined; providerOptions?: Record<string, Record<string, string | number | boolean | null>> } {
-  const isCodex = client.resolvedModelId?.includes('codex') ?? false;
+  const isResponsesAPI = (client.resolvedModelId?.includes('codex') || client.resolvedModelId?.startsWith('gpt-5.4')) ?? false;
 
   // Build thinking/reasoning provider options
   const thinkingOptions = client.thinkingLevel
     ? buildThinkingProviderOptions(client.resolvedModelId, client.thinkingLevel)
     : undefined;
 
-  if (isCodex) {
+  if (isResponsesAPI) {
     return {
       system: undefined,
       providerOptions: {

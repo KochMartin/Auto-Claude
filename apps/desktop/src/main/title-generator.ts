@@ -69,15 +69,15 @@ export class TitleGenerator extends EventEmitter {
         thinkingLevel: namingSettings.thinkingLevel as 'low' | 'medium' | 'high' | 'xhigh',
       });
 
-      // Handle Codex models the same way as runner.ts:
-      // Codex requires instructions field (not system messages in input) and store=false
-      const isCodex = client.resolvedModelId?.includes('codex') ?? false;
+      // Handle Responses API models (Codex, GPT-5.4+) the same way as runner.ts:
+      // Responses API requires instructions field (not system messages in input) and store=false
+      const isResponsesAPI = (client.resolvedModelId?.includes('codex') || client.resolvedModelId?.startsWith('gpt-5.4')) ?? false;
 
       const result = streamText({
         model: client.model,
-        system: isCodex ? undefined : client.systemPrompt,
+        system: isResponsesAPI ? undefined : client.systemPrompt,
         prompt,
-        providerOptions: isCodex ? {
+        providerOptions: isResponsesAPI ? {
           openai: {
             ...(client.systemPrompt ? { instructions: client.systemPrompt } : {}),
             store: false,

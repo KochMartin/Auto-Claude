@@ -164,15 +164,16 @@ function createProviderInstance(config: ProviderConfig) {
 }
 
 // =============================================================================
-// Codex Model Detection
+// Responses API Model Detection
 // =============================================================================
 
 /**
- * Detects if a model ID refers to an OpenAI Codex model.
- * Codex models only support the Responses API (not Chat Completions).
+ * Detects if a model ID requires the OpenAI Responses API (not Chat Completions).
+ * - Codex models (contain 'codex') only support the Responses API
+ * - GPT-5.4+ models integrate Codex capabilities and use the Responses API
  */
-function isCodexModel(modelId: string): boolean {
-  return modelId.includes('codex');
+function requiresResponsesAPI(modelId: string): boolean {
+  return modelId.includes('codex') || modelId.startsWith('gpt-5.4');
 }
 
 // =============================================================================
@@ -214,9 +215,9 @@ export function createProvider(options: CreateProviderOptions): LanguageModel {
   // OpenAI: Codex OAuth accounts rewrite ALL URLs to the Codex Responses endpoint,
   // so every model must use `.responses()` to avoid a format mismatch (Chat Completions
   // format sent to Responses endpoint → 400). Regular API-key accounts use
-  // `.responses()` for Codex models and `.chat()` for everything else.
+  // `.responses()` for Codex/GPT-5.4+ models and `.chat()` for everything else.
   if (config.provider === SupportedProvider.OpenAI) {
-    if (config.oauthTokenFilePath || isCodexModel(modelId)) {
+    if (config.oauthTokenFilePath || requiresResponsesAPI(modelId)) {
       return (instance as ReturnType<typeof createOpenAI>).responses(modelId);
     }
     return (instance as ReturnType<typeof createOpenAI>).chat(modelId);

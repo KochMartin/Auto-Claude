@@ -113,9 +113,9 @@ async function runDiscoveryPhase(
 
   const errors: string[] = [];
 
-  // Detect Codex models — they require instructions via providerOptions, not system
+  // Detect Responses API models (Codex, GPT-5.4+) — they require instructions via providerOptions, not system
   const discoveryModelId = typeof client.model === 'string' ? client.model : client.model.modelId;
-  const isCodexDiscovery = discoveryModelId?.includes('codex') ?? false;
+  const isResponsesAPIDiscovery = (discoveryModelId?.includes('codex') || discoveryModelId?.startsWith('gpt-5.4')) ?? false;
 
   // Load the full prompt file with JSON schema; fall back to inline prompt
   const loadedDiscoveryPrompt = tryLoadPrompt('roadmap_discovery');
@@ -147,12 +147,12 @@ Do NOT ask questions. Make educated inferences and create the file.`;
     try {
       const result = streamText({
         model: client.model,
-        system: isCodexDiscovery ? undefined : prompt,
+        system: isResponsesAPIDiscovery ? undefined : prompt,
         prompt: discoveryUserPrompt,
         tools: client.tools,
         stopWhen: stepCountIs(client.maxSteps),
         abortSignal,
-        ...(isCodexDiscovery ? {
+        ...(isResponsesAPIDiscovery ? {
           providerOptions: {
             openai: {
               instructions: prompt,
@@ -235,9 +235,9 @@ async function runFeaturesPhase(
 
   const errors: string[] = [];
 
-  // Detect Codex models — they require instructions via providerOptions, not system
+  // Detect Responses API models (Codex, GPT-5.4+) — they require instructions via providerOptions, not system
   const featuresModelId = typeof client.model === 'string' ? client.model : client.model.modelId;
-  const isCodexFeatures = featuresModelId?.includes('codex') ?? false;
+  const isResponsesAPIFeatures = (featuresModelId?.includes('codex') || featuresModelId?.startsWith('gpt-5.4')) ?? false;
 
   // Load the full prompt file with JSON schema; fall back to inline prompt
   const loadedFeaturesPrompt = tryLoadPrompt('roadmap_features');
@@ -279,12 +279,12 @@ The JSON must contain: vision, target_audience (object with "primary" key), phas
     try {
       const result = streamText({
         model: client.model,
-        system: isCodexFeatures ? undefined : prompt,
+        system: isResponsesAPIFeatures ? undefined : prompt,
         prompt: featuresUserPrompt,
         tools: client.tools,
         stopWhen: stepCountIs(client.maxSteps),
         abortSignal,
-        ...(isCodexFeatures ? {
+        ...(isResponsesAPIFeatures ? {
           providerOptions: {
             openai: {
               instructions: prompt,
